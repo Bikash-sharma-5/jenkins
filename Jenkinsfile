@@ -21,10 +21,14 @@ pipeline {
                 sh 'docker run --rm node-backend:latest node -e "process.exit(0)"'
             }
         }
-       stage('Deploy to K8s') {
+      stage('Deploy with Helm') {
     steps {
-        // We use the exact flags that worked in your terminal
-        sh 'kubectl apply -f k8s/ --server=https://host.docker.internal:57547 --insecure-skip-tls-verify=true'
+        sh """
+        helm upgrade --install micro-app ./charts/micro-app \
+        --set backend.replicas=2 \
+        --kube-apiserver=https://host.docker.internal:57547 \
+        --kube-insecure-skip-tls-verify
+        """
     }
 }
     }
